@@ -35,14 +35,14 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               // wasm-unsafe-eval: Draco decoder for the GLB model compiles WebAssembly
-              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://*.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
               // Three.js / Draco decoder spawns workers from blob: URLs
               "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
               // blob: for object URLs from file uploads; data: for Three.js internals
-              "img-src 'self' blob: data:",
-              "connect-src 'self'",
+              "img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com",
+              "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

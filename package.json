@@ -13,11 +13,12 @@
   "license": "ISC",
   "description": "Interactive 3D T-Shirt Designer",
   "dependencies": {
+    "@next/third-parties": "^16.4.6",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.575.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.5.0",
