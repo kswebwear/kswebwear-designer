@@ -22,13 +22,13 @@ const plexMono = IBM_Plex_Mono({
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
-  title: "KS Webwear Designer | Custom T-Shirt Design Tool",
+  title: "KS Web & Wear Designer | Custom T-Shirt Design Tool",
   description:
     "Upload your artwork and visualise it on a 3D t-shirt model in real time. Design custom t-shirts for your brand, team, or event.",
-  keywords: ["custom t-shirt", "t-shirt designer", "3D t-shirt", "print on demand", "KS Webwear"],
-  authors: [{ name: "KS Webwear" }],
+  keywords: ["custom t-shirt", "t-shirt designer", "3D t-shirt", "print on demand", "KS Web & Wear"],
+  authors: [{ name: "KS Web & Wear" }],
   openGraph: {
-    title: "KS Webwear Designer",
+    title: "KS Web & Wear Designer",
     description: "Design custom t-shirts in 3D. Upload your artwork and see it live.",
     type: "website",
   },
