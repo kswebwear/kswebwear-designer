@@ -1,10 +1,30 @@
 import type { ActiveView, LayerKind } from "@/types/designer";
 
-// Printable rectangle on the shirt, in model units (shirt is ~1.8 wide, ~1.9 tall)
-export const PRINT_AREA = { left: -0.4, right: 0.4, bottom: -0.25, top: 0.6 };
+/**
+ * Real-world scale of the shirt model. The body is ~0.87 model units across the
+ * chest, which is roughly the visible front of an adult M/L tee (~42 cm), so
+ * 1 model unit ≈ 48 cm. Used to keep print areas to sizes we can actually press.
+ */
+export const CM_PER_UNIT = 48;
 
-// Whole-body print: nearly the full front or back panel
-export const FULL_AREA = { left: -0.46, right: 0.46, bottom: -0.9, top: 0.78 };
+/** Largest print we press as standard on an adult tee (A3-ish), and the oversize option */
+export const PRINT_MAX_CM = { width: 30, height: 40 };
+export const OVERSIZE_MAX_CM = { width: 35, height: 45 };
+
+// Top of the print area sits a few cm below the neckline
+const PRINT_TOP = 0.6;
+const OVERSIZE_TOP = 0.62;
+
+const areaFromCm = (cm: { width: number; height: number }, top: number) => {
+  const halfW = cm.width / 2 / CM_PER_UNIT;
+  return { left: -halfW, right: halfW, bottom: top - cm.height / CM_PER_UNIT, top };
+};
+
+// Printable rectangle on the shirt, in model units (shirt is ~1.8 wide incl. sleeves, ~1.9 tall)
+export const PRINT_AREA = areaFromCm(PRINT_MAX_CM, PRINT_TOP);
+
+// Oversize print: bigger than standard but still pressable in one go (not the whole panel)
+export const FULL_AREA = areaFromCm(OVERSIZE_MAX_CM, OVERSIZE_TOP);
 
 export type Area = typeof PRINT_AREA;
 export const areaOf = (full: boolean): Area => (full ? FULL_AREA : PRINT_AREA);
@@ -18,7 +38,7 @@ export const DEFAULT_LAYER: Record<LayerKind, Record<ActiveView, { size: number;
     back: { size: 0.7, x: 0, y: 0.175 },
   },
   logo: {
-    front: { size: 0.3, x: 0.25, y: 0.45 },
+    front: { size: 0.3, x: 0.18, y: 0.45 },
     back: { size: 0.3, x: 0, y: 0.45 },
   },
 };
@@ -47,4 +67,10 @@ export function maxWidthAround(x: number, y: number, aspect: number, area: Area 
   const halfW = Math.min(area.right - x, x - area.left);
   const halfH = Math.min(area.top - y, y - area.bottom);
   return Math.max(0, Math.min(2 * halfW, 2 * halfH * aspect));
+}
+
+/** Printed size in cm (rounded) for a layer of this size and image aspect */
+export function printSizeCm(size: number, aspect: number, area: Area = PRINT_AREA) {
+  const w = layerWidth(size, aspect, area);
+  return { width: Math.round(w * CM_PER_UNIT), height: Math.round((w / aspect) * CM_PER_UNIT) };
 }

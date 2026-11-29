@@ -9,6 +9,8 @@ export interface Layer {
   fileName: string;
   /** Design uses the whole front/back panel (image scaled to the largest size that fits, never cropped) */
   full: boolean;
+  /** Image width / height, once the image has loaded */
+  aspect?: number;
   /** Fraction (0–1) of the largest size that fits the print area */
   size: number;
   /** Centre offset in model units, in screen terms (+x right, +y up) */
@@ -53,7 +55,7 @@ export interface DesignerState {
 export interface DesignerActions {
   setBaseColor: (color: string) => void;
   setLayerImage: (side: ActiveView, kind: LayerKind, url: string, fileName: string) => void;
-  updateLayer: (side: ActiveView, kind: LayerKind, patch: Partial<Pick<Layer, "size" | "x" | "y" | "full">>) => void;
+  updateLayer: (side: ActiveView, kind: LayerKind, patch: Partial<Pick<Layer, "size" | "x" | "y" | "full" | "aspect">>) => void;
   clearLayer: (side: ActiveView, kind: LayerKind) => void;
   setActiveView: (view: ActiveView) => void;
   setIsLoading: (loading: boolean) => void;

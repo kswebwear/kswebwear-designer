@@ -5,6 +5,14 @@ import Button from "@/components/ks/Button";
 import { useDesignerStore } from "@/store/designerStore";
 import { SIZES, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
 import { estimate, estimateBreakdown, estimateTotal } from "@/lib/pricing";
+import { areaOf, printSizeCm } from "@/lib/printArea";
+import type { Layer } from "@/types/designer";
+
+const sizeText = (label: string, layer?: Layer) => {
+  if (!layer?.aspect) return null;
+  const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full));
+  return `${label} ${cm.width} × ${cm.height} cm`;
+};
 
 export function OrderSummary() {
   const baseColor = useDesignerStore((s) => s.baseColor);
@@ -14,7 +22,14 @@ export function OrderSummary() {
   const qty = SIZES.reduce((sum, size) => sum + sizes[size], 0);
   const hasFront = Object.keys(layers.front).length > 0;
   const hasBack = Object.keys(layers.back).length > 0;
-  const result = estimate(qty, hasBack);
+  // Front + back price only when both sides are printed; a back-only shirt is one side
+  const result = estimate(qty, hasFront && hasBack);
+
+  const printSizes = (["front", "back"] as const).flatMap((side) =>
+    [sizeText(`${side} design`, layers[side].design), sizeText(`${side} logo`, layers[side].logo)].filter(
+      (t): t is string => t !== null
+    )
+  );
 
   const colourName = TSHIRT_COLOR_PRESETS.find((c) => c.hex === baseColor)?.label ?? baseColor;
   const sizeLine = SIZES.filter((size) => sizes[size] > 0)
@@ -27,7 +42,9 @@ export function OrderSummary() {
     `Shirt colour: ${colourName}`,
     `Sizes: ${sizeLine || "not chosen yet"}`,
     `Print: ${sidesLine}`,
+    ...(printSizes.length ? [`Print size (approx.): ${printSizes.join(", ")}`] : []),
     `Estimate: ${estimateTotal(result)} (${estimateBreakdown(result)})`,
+    "I confirm I own or have permission to use this artwork.",
   ].join("\n");
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
@@ -47,6 +64,10 @@ export function OrderSummary() {
       </Button>
       <p className="text-center text-[13px] leading-normal text-ks-muted">
         Your design stays on your device until you send it. We reply with a proof before printing.
+      </p>
+      <p className="text-center text-[13px] leading-normal text-ks-muted">
+        By sending an order you confirm you own or have permission to use the artwork, including any logos, club
+        badges or trademarks. Licences are your responsibility.
       </p>
     </div>
   );
