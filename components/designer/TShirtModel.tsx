@@ -7,7 +7,7 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { ActiveView, Layer, LayerKind, SideLayers } from "@/types/designer";
 import { readToken } from "@/lib/tokens";
-import { areaOf, clampCenter, layerWidth, maxFitWidth, maxWidthAround } from "@/lib/printArea";
+import { areaOf, clampCenter, layerWidth, limitOf, maxFitWidth, maxWidthAround } from "@/lib/printArea";
 
 interface TShirtModelProps {
   baseColor: string;
@@ -89,7 +89,8 @@ function PrintLayer({
   const img = texture.image as { width: number; height: number };
   const aspect = img.width / img.height;
   const area = areaOf(layer.full);
-  const width = layerWidth(layer.size, aspect, area);
+  const limit = limitOf(kind);
+  const width = layerWidth(layer.size, aspect, area, limit);
   const height = width / aspect;
   const center = clampCenter(layer.x, layer.y, width, height, area);
   const handleColor = readToken("--ks-accent");
@@ -132,8 +133,9 @@ function PrintLayer({
         return;
       }
       const wanted = Math.max(2 * Math.abs(p.x - center.x), 2 * Math.abs(p.y - center.y) * aspect);
-      const nextWidth = Math.min(wanted, maxWidthAround(center.x, center.y, aspect, area));
-      updateLayer(side, kind, { size: nextWidth / maxFitWidth(aspect, area), ...center });
+      const maxWidth = maxFitWidth(aspect, area, limit);
+      const nextWidth = Math.min(wanted, maxWidthAround(center.x, center.y, aspect, area), maxWidth);
+      updateLayer(side, kind, { size: nextWidth / maxWidth, ...center });
     };
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);

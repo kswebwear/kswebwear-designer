@@ -9,7 +9,12 @@ export const useDesignerStore = create<DesignerStore>((set, get) => {
   const setLayer = (side: ActiveView, kind: LayerKind, layer: Layer | undefined) => {
     const previous = get().layers[side][kind];
     if (previous && previous.url !== layer?.url) URL.revokeObjectURL(previous.url);
-    set((s) => ({ layers: { ...s.layers, [side]: { ...s.layers[side], [kind]: layer } } }));
+    set((s) => {
+      const next = { ...s.layers[side] };
+      if (layer) next[kind] = layer;
+      else delete next[kind];
+      return { layers: { ...s.layers, [side]: next } };
+    });
   };
 
   return {
