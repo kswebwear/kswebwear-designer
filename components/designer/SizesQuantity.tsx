@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { fitQty, useDesignerStore } from "@/store/designerStore";
-import { FITS, SIZES } from "@/lib/constants";
+import { FITS } from "@/lib/constants";
 
 const stepper = "flex min-h-ks-tap flex-1 items-center justify-center bg-transparent text-ks-ink hover:bg-ks-fog";
 
@@ -12,7 +12,7 @@ export function SizesQuantity() {
   const setFit = useDesignerStore((s) => s.setFit);
   const setSize = useDesignerStore((s) => s.setSize);
 
-  const fitLabel = FITS.find((f) => f.id === fit)?.label ?? "";
+  const { label: fitLabel, sizes: fitSizes } = FITS.find((f) => f.id === fit) ?? FITS[0];
 
   return (
     <div className="flex flex-col gap-3">
@@ -26,7 +26,7 @@ export function SizesQuantity() {
               onClick={() => setFit(id)}
               aria-pressed={fit === id}
               className={[
-                "min-h-ks-tap flex-1 px-4 text-[15px] font-bold",
+                "min-h-ks-tap flex-1 px-2 text-[15px] font-bold",
                 fit === id ? "bg-ks-ink text-ks-paper" : "bg-transparent text-ks-ink hover:bg-ks-fog",
               ].join(" ")}
             >
@@ -36,36 +36,43 @@ export function SizesQuantity() {
           );
         })}
       </div>
-      <div className="grid grid-cols-5 gap-1.5">
-        {SIZES.map((size) => (
-          <div key={size} className="flex flex-col items-center border border-ks-line">
-            <span className="ks-label pt-2 text-ks-muted">{size}</span>
-            <span className="py-0.5 text-xl font-extrabold" aria-live="polite" aria-label={`${fitLabel} ${size} quantity`}>
-              {sizes[fit][size]}
-            </span>
-            <div className="flex w-full border-t border-ks-line">
-              <button
-                type="button"
-                onClick={() => setSize(fit, size, sizes[fit][size] - 1)}
-                aria-label={`One fewer ${fitLabel} ${size}`}
-                className={`${stepper} border-r border-ks-line`}
+      <div className={`grid gap-1.5 ${fitSizes.length === 6 ? "grid-cols-6" : "grid-cols-5"}`}>
+        {fitSizes.map((size) => {
+          const count = sizes[fit][size] ?? 0;
+          return (
+            <div key={size} className="flex flex-col items-center border border-ks-line">
+              <span className="ks-label pt-2 text-ks-muted">{size}</span>
+              <span
+                className="py-0.5 text-xl font-extrabold"
+                aria-live="polite"
+                aria-label={`${fitLabel} ${size} quantity`}
               >
-                <Minus size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setSize(fit, size, sizes[fit][size] + 1)}
-                aria-label={`One more ${fitLabel} ${size}`}
-                className={stepper}
-              >
-                <Plus size={16} aria-hidden="true" />
-              </button>
+                {count}
+              </span>
+              <div className="flex w-full border-t border-ks-line">
+                <button
+                  type="button"
+                  onClick={() => setSize(fit, size, count - 1)}
+                  aria-label={`One fewer ${fitLabel} ${size}`}
+                  className={`${stepper} border-r border-ks-line`}
+                >
+                  <Minus size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSize(fit, size, count + 1)}
+                  aria-label={`One more ${fitLabel} ${size}`}
+                  className={stepper}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <p className="text-[13px] leading-normal text-ks-muted">
-        Ordering both? Add your men&apos;s sizes, then switch to women&apos;s and add those.
+        Mixed order? Add sizes under each fit. They all go in the one message. Youth sizes are kids&apos; 4 to 14.
       </p>
     </div>
   );

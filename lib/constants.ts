@@ -80,10 +80,12 @@ export const CAMERA_POSITIONS = {
 };
 
 export const SIZES = ["S", "M", "L", "XL", "2XL"] as const;
+export const YOUTH_SIZES = ["4", "6", "8", "10", "12", "14"] as const;
 
 export const FITS = [
-  { id: "mens", label: "Men's" },
-  { id: "womens", label: "Women's" },
+  { id: "mens", label: "Men's", sizes: SIZES },
+  { id: "womens", label: "Women's", sizes: SIZES },
+  { id: "youth", label: "Youth", sizes: YOUTH_SIZES },
 ] as const;
 
 export const SITE_URL = "https://www.kswebwear.com.au";

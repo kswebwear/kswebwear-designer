@@ -3,7 +3,7 @@
 import { MessageCircle } from "lucide-react";
 import Button from "@/components/ks/Button";
 import { fitQty, totalQty, useDesignerStore } from "@/store/designerStore";
-import { FITS, SIZES, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
+import { FITS, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
 import { estimate, estimateBreakdown, estimateTotal } from "@/lib/pricing";
 import { areaOf, limitOf, printSizeCm } from "@/lib/printArea";
 import type { Layer, LayerKind } from "@/types/designer";
@@ -35,9 +35,10 @@ export function OrderSummary() {
   const colourName = TSHIRT_COLOR_PRESETS.find((c) => c.hex === baseColor)?.label ?? baseColor;
   // One line per fit that has shirts, e.g. "Men's sizes: M × 2, L × 1"
   const sizeLines = FITS.filter(({ id }) => fitQty(sizes, id) > 0).map(
-    ({ id, label }) =>
+    ({ id, label, sizes: fitSizes }) =>
       `${label} sizes: ` +
-      SIZES.filter((size) => sizes[id][size] > 0)
+      fitSizes
+        .filter((size) => (sizes[id][size] ?? 0) > 0)
         .map((size) => `${size} × ${sizes[id][size]}`)
         .join(", ")
   );
