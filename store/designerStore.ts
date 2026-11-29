@@ -23,10 +23,7 @@ export const useDesignerStore = create<DesignerStore>((set, get) => {
     activeView: "front",
     isLoading: true,
     fit: "mens",
-    sizes: {
-      mens: { S: 0, M: 0, L: 0, XL: 0, "2XL": 0 },
-      womens: { S: 0, M: 0, L: 0, XL: 0, "2XL": 0 },
-    },
+    sizes: { mens: {}, womens: {}, youth: {} },
 
     setBaseColor: (color) => set({ baseColor: color }),
 
@@ -52,6 +49,6 @@ export const useDesignerStore = create<DesignerStore>((set, get) => {
 });
 
 export const fitQty = (sizes: DesignerState["sizes"], fit: Fit) =>
-  Object.values(sizes[fit]).reduce((sum, n) => sum + n, 0);
+  Object.values(sizes[fit]).reduce((sum, n) => sum + (n ?? 0), 0);
 
-export const totalQty = (sizes: DesignerState["sizes"]) => fitQty(sizes, "mens") + fitQty(sizes, "womens");
+export const totalQty = (sizes: DesignerState["sizes"]) => (Object.keys(sizes) as Fit[]).reduce((sum, fit) => sum + fitQty(sizes, fit), 0);

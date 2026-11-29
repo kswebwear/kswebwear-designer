@@ -1,8 +1,8 @@
 export type ActiveView = "front" | "back";
 
-export type SizeKey = "S" | "M" | "L" | "XL" | "2XL";
+export type SizeKey = "S" | "M" | "L" | "XL" | "2XL" | "4" | "6" | "8" | "10" | "12" | "14";
 
-export type Fit = "mens" | "womens";
+export type Fit = "mens" | "womens" | "youth";
 
 export type LayerKind = "design" | "logo";
 
@@ -53,7 +53,7 @@ export interface DesignerState {
   isLoading: boolean;
   /** Fit the size steppers are editing */
   fit: Fit;
-  sizes: Record<Fit, Record<SizeKey, number>>;
+  sizes: Record<Fit, Partial<Record<SizeKey, number>>>;
 }
 
 export interface DesignerActions {
