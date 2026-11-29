@@ -5,7 +5,15 @@ import { Upload, X } from "lucide-react";
 import { useDesignerStore } from "@/store/designerStore";
 import { useFileValidation } from "@/hooks/useFileValidation";
 import { sanitizeFileName } from "@/lib/security";
-import { areaCenter, DEFAULT_LAYER, FULL_AREA, MIN_LAYER_SIZE } from "@/lib/printArea";
+import {
+  areaCenter,
+  areaOf,
+  DEFAULT_LAYER,
+  FULL_AREA,
+  MIN_LAYER_SIZE,
+  OVERSIZE_MAX_CM,
+  printSizeCm,
+} from "@/lib/printArea";
 import type { LayerKind } from "@/types/designer";
 
 const COPY = {
@@ -126,7 +134,16 @@ export function UploadZone({ kind }: { kind: LayerKind }) {
         <div className="flex items-center gap-3 border border-ks-line p-3">
           <div className="h-14 w-14 shrink-0 border border-ks-line bg-ks-paper">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={designImageURL} alt={copy.alt} className="h-full w-full object-contain" />
+            <img
+              src={designImageURL}
+              alt={copy.alt}
+              className="h-full w-full object-contain"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                // SVGs without width/height report 0; the 3D view treats those as square
+                updateLayer(side, kind, { aspect: w && h ? w / h : 1 });
+              }}
+            />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -173,7 +190,7 @@ export function UploadZone({ kind }: { kind: LayerKind }) {
             }}
             className="m-0 h-5 w-5 accent-ks-ink"
           />
-          Full-size print (whole {side})
+          Oversize print (up to {OVERSIZE_MAX_CM.width} × {OVERSIZE_MAX_CM.height} cm)
         </label>
       )}
 
@@ -191,6 +208,15 @@ export function UploadZone({ kind }: { kind: LayerKind }) {
             aria-label={`${copy.title} size`}
           />
         </label>
+      )}
+
+      {layer?.aspect && (
+        <p className="text-[13px] text-ks-muted" aria-live="polite">
+          {(() => {
+            const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full));
+            return `Prints at about ${cm.width} × ${cm.height} cm on an adult tee`;
+          })()}
+        </p>
       )}
 
       {error && (
