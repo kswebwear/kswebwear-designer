@@ -1,6 +1,6 @@
 export type ActiveView = "front" | "back";
 
-export type SizeKey = "S" | "M" | "L" | "XL" | "2XL" | "4" | "6" | "8" | "10" | "12" | "14";
+export type SizeKey = "XS" | "S" | "M" | "L" | "XL" | "2XL";
 
 export type Fit = "mens" | "womens" | "youth";
 
