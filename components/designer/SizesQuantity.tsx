@@ -36,7 +36,7 @@ export function SizesQuantity() {
           );
         })}
       </div>
-      <div className={`grid gap-1.5 ${fitSizes.length === 6 ? "grid-cols-6" : "grid-cols-5"}`}>
+      <div className={`grid gap-1.5 ${fitSizes.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}>
         {fitSizes.map((size) => {
           const count = sizes[fit][size] ?? 0;
           return (
@@ -72,7 +72,7 @@ export function SizesQuantity() {
         })}
       </div>
       <p className="text-[13px] leading-normal text-ks-muted">
-        Mixed order? Add sizes under each fit. They all go in the one message. Youth sizes are kids&apos; 4 to 14.
+        Mixed order? Add sizes under each fit. They all go in the one message.
       </p>
     </div>
   );

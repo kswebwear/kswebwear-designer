@@ -80,7 +80,7 @@ export const CAMERA_POSITIONS = {
 };
 
 export const SIZES = ["S", "M", "L", "XL", "2XL"] as const;
-export const YOUTH_SIZES = ["4", "6", "8", "10", "12", "14"] as const;
+export const YOUTH_SIZES = ["XS", "S", "M", "L"] as const;
 
 export const FITS = [
   { id: "mens", label: "Men's", sizes: SIZES },
