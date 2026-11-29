@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActiveView, DesignerActions, DesignerState, Layer, LayerKind } from "@/types/designer";
+import type { ActiveView, DesignerActions, DesignerState, Fit, Layer, LayerKind } from "@/types/designer";
 import { DEFAULT_COLOR } from "@/lib/constants";
 import { DEFAULT_LAYER } from "@/lib/printArea";
 
@@ -22,7 +22,11 @@ export const useDesignerStore = create<DesignerStore>((set, get) => {
     layers: { front: {}, back: {} },
     activeView: "front",
     isLoading: true,
-    sizes: { S: 0, M: 0, L: 0, XL: 0, "2XL": 0 },
+    fit: "mens",
+    sizes: {
+      mens: { S: 0, M: 0, L: 0, XL: 0, "2XL": 0 },
+      womens: { S: 0, M: 0, L: 0, XL: 0, "2XL": 0 },
+    },
 
     setBaseColor: (color) => set({ baseColor: color }),
 
@@ -40,6 +44,14 @@ export const useDesignerStore = create<DesignerStore>((set, get) => {
 
     setIsLoading: (loading) => set({ isLoading: loading }),
 
-    setSize: (size, qty) => set((s) => ({ sizes: { ...s.sizes, [size]: Math.max(0, qty) } })),
+    setFit: (fit) => set({ fit }),
+
+    setSize: (fit, size, qty) =>
+      set((s) => ({ sizes: { ...s.sizes, [fit]: { ...s.sizes[fit], [size]: Math.max(0, qty) } } })),
   };
 });
+
+export const fitQty = (sizes: DesignerState["sizes"], fit: Fit) =>
+  Object.values(sizes[fit]).reduce((sum, n) => sum + n, 0);
+
+export const totalQty = (sizes: DesignerState["sizes"]) => fitQty(sizes, "mens") + fitQty(sizes, "womens");

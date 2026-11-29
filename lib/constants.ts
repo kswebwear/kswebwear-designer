@@ -81,6 +81,11 @@ export const CAMERA_POSITIONS = {
 
 export const SIZES = ["S", "M", "L", "XL", "2XL"] as const;
 
+export const FITS = [
+  { id: "mens", label: "Men's" },
+  { id: "womens", label: "Women's" },
+] as const;
+
 export const SITE_URL = "https://www.kswebwear.com.au";
 
 // Falls back to the business number when the env var is unset

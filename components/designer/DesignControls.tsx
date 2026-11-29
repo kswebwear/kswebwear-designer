@@ -6,8 +6,8 @@ import { UploadZone } from "@/components/designer/UploadZone";
 import { PanelStep } from "@/components/designer/PanelStep";
 import { SizesQuantity } from "@/components/designer/SizesQuantity";
 import { OrderSummary } from "@/components/designer/OrderSummary";
-import { useDesignerStore } from "@/store/designerStore";
-import { SIZES, TSHIRT_COLOR_PRESETS } from "@/lib/constants";
+import { totalQty, useDesignerStore } from "@/store/designerStore";
+import { TSHIRT_COLOR_PRESETS } from "@/lib/constants";
 
 export function DesignControls() {
   const activeView = useDesignerStore((s) => s.activeView);
@@ -15,7 +15,7 @@ export function DesignControls() {
   const sizes = useDesignerStore((s) => s.sizes);
 
   const colourName = TSHIRT_COLOR_PRESETS.find((c) => c.hex === baseColor)?.label ?? baseColor;
-  const qty = SIZES.reduce((sum, size) => sum + sizes[size], 0);
+  const qty = totalQty(sizes);
 
   return (
     <aside aria-label="Customise" className="flex min-w-0 flex-[1_1_23.75rem] flex-col border border-ks-line">
