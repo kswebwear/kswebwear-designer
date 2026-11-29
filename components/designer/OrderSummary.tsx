@@ -2,8 +2,8 @@
 
 import { MessageCircle } from "lucide-react";
 import Button from "@/components/ks/Button";
-import { useDesignerStore } from "@/store/designerStore";
-import { SIZES, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
+import { fitQty, totalQty, useDesignerStore } from "@/store/designerStore";
+import { FITS, SIZES, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
 import { estimate, estimateBreakdown, estimateTotal } from "@/lib/pricing";
 import { areaOf, limitOf, printSizeCm } from "@/lib/printArea";
 import type { Layer, LayerKind } from "@/types/designer";
@@ -19,7 +19,7 @@ export function OrderSummary() {
   const sizes = useDesignerStore((s) => s.sizes);
   const layers = useDesignerStore((s) => s.layers);
 
-  const qty = SIZES.reduce((sum, size) => sum + sizes[size], 0);
+  const qty = totalQty(sizes);
   // A removed layer can leave an empty slot behind, so count layers, not keys
   const hasFront = Object.values(layers.front).some(Boolean);
   const hasBack = Object.values(layers.back).some(Boolean);
@@ -33,15 +33,20 @@ export function OrderSummary() {
   );
 
   const colourName = TSHIRT_COLOR_PRESETS.find((c) => c.hex === baseColor)?.label ?? baseColor;
-  const sizeLine = SIZES.filter((size) => sizes[size] > 0)
-    .map((size) => `${size} × ${sizes[size]}`)
-    .join(", ");
+  // One line per fit that has shirts, e.g. "Men's sizes: M × 2, L × 1"
+  const sizeLines = FITS.filter(({ id }) => fitQty(sizes, id) > 0).map(
+    ({ id, label }) =>
+      `${label} sizes: ` +
+      SIZES.filter((size) => sizes[id][size] > 0)
+        .map((size) => `${size} × ${sizes[id][size]}`)
+        .join(", ")
+  );
   const sidesLine = hasFront && hasBack ? "front and back" : hasBack ? "back only" : "front only";
 
   const message = [
     "Hi! I used the KS Web & Wear designer and I'd like to order.",
     `Shirt colour: ${colourName}`,
-    `Sizes: ${sizeLine || "not chosen yet"}`,
+    ...(sizeLines.length ? sizeLines : ["Sizes: not chosen yet"]),
     `Print: ${sidesLine}`,
     ...(printSizes.length ? [`Print size (approx.): ${printSizes.join(", ")}`] : []),
     `Estimate: ${estimateTotal(result)} (${estimateBreakdown(result)})`,
