@@ -10,6 +10,7 @@ import {
   areaOf,
   DEFAULT_LAYER,
   FULL_AREA,
+  limitOf,
   MIN_LAYER_SIZE,
   OVERSIZE_MAX_CM,
   printSizeCm,
@@ -213,7 +214,7 @@ export function UploadZone({ kind }: { kind: LayerKind }) {
       {layer?.aspect && (
         <p className="text-[13px] text-ks-muted" aria-live="polite">
           {(() => {
-            const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full));
+            const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full), limitOf(kind));
             return `Prints at about ${cm.width} × ${cm.height} cm on an adult tee`;
           })()}
         </p>

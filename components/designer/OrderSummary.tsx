@@ -5,13 +5,13 @@ import Button from "@/components/ks/Button";
 import { useDesignerStore } from "@/store/designerStore";
 import { SIZES, TSHIRT_COLOR_PRESETS, WHATSAPP_NUMBER } from "@/lib/constants";
 import { estimate, estimateBreakdown, estimateTotal } from "@/lib/pricing";
-import { areaOf, printSizeCm } from "@/lib/printArea";
-import type { Layer } from "@/types/designer";
+import { areaOf, limitOf, printSizeCm } from "@/lib/printArea";
+import type { Layer, LayerKind } from "@/types/designer";
 
-const sizeText = (label: string, layer?: Layer) => {
+const sizeText = (side: string, kind: LayerKind, layer?: Layer) => {
   if (!layer?.aspect) return null;
-  const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full));
-  return `${label} ${cm.width} × ${cm.height} cm`;
+  const cm = printSizeCm(layer.size, layer.aspect, areaOf(layer.full), limitOf(kind));
+  return `${side} ${kind} ${cm.width} × ${cm.height} cm`;
 };
 
 export function OrderSummary() {
@@ -20,13 +20,14 @@ export function OrderSummary() {
   const layers = useDesignerStore((s) => s.layers);
 
   const qty = SIZES.reduce((sum, size) => sum + sizes[size], 0);
-  const hasFront = Object.keys(layers.front).length > 0;
-  const hasBack = Object.keys(layers.back).length > 0;
+  // A removed layer can leave an empty slot behind, so count layers, not keys
+  const hasFront = Object.values(layers.front).some(Boolean);
+  const hasBack = Object.values(layers.back).some(Boolean);
   // Front + back price only when both sides are printed; a back-only shirt is one side
   const result = estimate(qty, hasFront && hasBack);
 
   const printSizes = (["front", "back"] as const).flatMap((side) =>
-    [sizeText(`${side} design`, layers[side].design), sizeText(`${side} logo`, layers[side].logo)].filter(
+    [sizeText(side, "design", layers[side].design), sizeText(side, "logo", layers[side].logo)].filter(
       (t): t is string => t !== null
     )
   );

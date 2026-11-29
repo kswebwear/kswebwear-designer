@@ -22,6 +22,7 @@ const plexMono = IBM_Plex_Mono({
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://design.kswebwear.com.au"),
   title: "KS Web & Wear Designer | Custom T-Shirt Design Tool",
   description:
     "Upload your artwork and visualise it on a 3D t-shirt model in real time. Design custom t-shirts for your brand, team, or event.",
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
     title: "KS Web & Wear Designer",
     description: "Design custom t-shirts in 3D. Upload your artwork and see it live.",
     type: "website",
+    locale: "en_AU",
+    url: "/designer",
+    siteName: "KS Web & Wear",
   },
 };
 
